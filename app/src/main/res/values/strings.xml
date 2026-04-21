@@ -1,3 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LAB2_20223806</string>
+    <string name="app_name">Inventario de Equipos</string>
+
+    <!-- WelcomeActivity -->
+    <string name="welcome_title">¡Bienvenido a mi\nInventario móvil!</string>
+    <string name="codigo_pucp">20XXXXXX</string>
+    <string name="nombre_alumno">Nombre y Apellidos</string>
+    <string name="btn_ingresar">Ingresar</string>
+
+    <!-- Mensajes Toast -->
+    <string name="error_sin_conexion">Sin conexión a Internet. No es posible continuar.</string>
 </resources>
