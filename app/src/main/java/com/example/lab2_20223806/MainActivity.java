@@ -13,7 +13,6 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.lab2_20223806.databinding.ActivityMainBinding;
 
@@ -32,7 +31,6 @@ public class MainActivity extends AppCompatActivity {
     private ActionMode actionMode;
     private int posicionSeleccionada = -1;
 
-    // Filtros seleccionados
     private String filtroTipo = "Todos";
     private String filtroEstado = "Todos";
 
@@ -45,15 +43,18 @@ public class MainActivity extends AppCompatActivity {
         // Toolbar
         setSupportActionBar(binding.toolbar);
 
-        // RecyclerView
-        adapter = new EquipoAdapter(this, listaFiltrada, position -> {
+        // ListView y Adapter
+        adapter = new EquipoAdapter(this, listaFiltrada);
+        binding.listViewEquipos.setAdapter(adapter);
+
+        // Long press sobre ítem del ListView
+        binding.listViewEquipos.setOnItemLongClickListener((parent, view, position, id) -> {
             posicionSeleccionada = position;
             if (actionMode == null) {
                 actionMode = startActionMode(actionModeCallback);
             }
+            return true;
         });
-        binding.recyclerViewEquipos.setLayoutManager(new LinearLayoutManager(this));
-        binding.recyclerViewEquipos.setAdapter(adapter);
 
         // FAB
         binding.fabAgregar.setOnClickListener(v -> {
@@ -70,7 +71,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void configurarSpinnersFiltro() {
-        // Tipos
         List<String> tipos = new ArrayList<>();
         tipos.add("Todos");
         tipos.add("Multímetro");
@@ -84,7 +84,6 @@ public class MainActivity extends AppCompatActivity {
         adapterTipo.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.spinnerFiltroTipo.setAdapter(adapterTipo);
 
-        // Estados
         List<String> estados = new ArrayList<>();
         estados.add("Todos");
         estados.add("Operativo");
@@ -96,7 +95,6 @@ public class MainActivity extends AppCompatActivity {
         adapterEstado.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.spinnerFiltroEstado.setAdapter(adapterEstado);
 
-        // Listeners
         binding.spinnerFiltroTipo.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -134,10 +132,10 @@ public class MainActivity extends AppCompatActivity {
     private void actualizarVista() {
         if (listaFiltrada.isEmpty()) {
             binding.tvSinRegistros.setVisibility(View.VISIBLE);
-            binding.recyclerViewEquipos.setVisibility(View.GONE);
+            binding.listViewEquipos.setVisibility(View.GONE);
         } else {
             binding.tvSinRegistros.setVisibility(View.GONE);
-            binding.recyclerViewEquipos.setVisibility(View.VISIBLE);
+            binding.listViewEquipos.setVisibility(View.VISIBLE);
         }
     }
 
@@ -150,7 +148,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_refresh) {
-            // Resetear filtros
             filtroTipo = "Todos";
             filtroEstado = "Todos";
             binding.spinnerFiltroTipo.setSelection(0);
@@ -197,7 +194,6 @@ public class MainActivity extends AppCompatActivity {
                 new AlertDialog.Builder(MainActivity.this)
                         .setMessage("¿Está seguro que desea eliminar este equipo?")
                         .setPositiveButton("ACEPTAR", (dialog, which) -> {
-                            // Buscar en lista original por código y eliminar
                             listaEquipos.removeIf(e -> e.getCodigo().equals(equipoSeleccionado.getCodigo()));
                             aplicarFiltros();
                             Toast.makeText(MainActivity.this, "Equipo eliminado", Toast.LENGTH_SHORT).show();
@@ -231,7 +227,6 @@ public class MainActivity extends AppCompatActivity {
             if (requestCode == REQUEST_CREAR) {
                 listaEquipos.add(equipo);
             } else if (requestCode == REQUEST_EDITAR) {
-                // Buscar por código y reemplazar
                 for (int i = 0; i < listaEquipos.size(); i++) {
                     if (listaEquipos.get(i).getCodigo().equals(codigo)) {
                         listaEquipos.set(i, equipo);
